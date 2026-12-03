@@ -377,6 +377,7 @@ userDevicesCache: userDevicesCache || new Map(),
 defaultQueryTimeoutMs: undefined,
 cachedGroupMetadata: (jid) => global.conn?.chats?.[jid] ?? {},
 version,
+connectTimeoutMs: 60000,
 keepAliveIntervalMs: 55000,
 maxIdleTimeMs: 60000
 }
@@ -456,7 +457,7 @@ if (isNewLogin) socket.isInit = true
 if (qr && pairingNumber && !state.creds.registered && !pairingSockets.has(socket)) {
 pairingSockets.add(socket)
 try {
-let codeBot = await socket.requestPairingCode(pairingNumber)
+let codeBot = await socket.requestPairingCode(pairingNumber, null)
 codeBot = codeBot?.match(/.{1,4}/g)?.join('-') || codeBot
 console.log(chalk.bold.white(chalk.bgMagenta(mid.pairingCode)), chalk.bold.white(codeBot))
 } catch (error) {
