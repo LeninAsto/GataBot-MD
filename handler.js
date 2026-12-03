@@ -45,9 +45,27 @@ if (!m) {
 return
 }
 if (global.db.data == null) await global.loadDatabase()
+const originalKey = m.key || {}
 try {
 m = smsg(this, m) || m
-if (!m) return
+} catch (error) {
+console.error('Error al procesar el mensaje:', error)
+return
+}
+if (!m || typeof m.chat !== 'string' || !m.chat || typeof m.sender !== 'string' || !m.sender) {
+if (m?.message && !m.message.protocolMessage) {
+console.warn('Mensaje ignorado: falta el identificador del chat o del remitente.', {
+remoteJidOriginal: Boolean(originalKey.remoteJid),
+participantOriginal: Boolean(originalKey.participant),
+remoteJidAlt: Boolean(originalKey.remoteJidAlt),
+senderPn: Boolean(originalKey.senderPn),
+senderLid: Boolean(originalKey.senderLid),
+remoteJidSerializado: Boolean(m.key?.remoteJid)
+})
+}
+return
+}
+try {
 m.exp = 0
 m.limit = false
 m.money = false
@@ -1582,7 +1600,7 @@ stat.lastSuccess = now
 try {
 if (!opts['noprint']) await (await import('./lib/print.js')).default(m, this)
 } catch (e) {
-console.log(m, m.quoted, e)
+console.error('Error al mostrar el mensaje:', e)
 }
 let settingsREAD = global.db.data.settings[this.user.jid] || {}
 if (opts['autoread']) await this.readMessages([m.key])

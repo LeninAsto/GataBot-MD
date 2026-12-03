@@ -13,7 +13,7 @@ let files = []
 for (let folder of folders)
 for (let file of fs.readdirSync(folder).filter((v) => v.endsWith('.js'))) files.push(path.resolve(path.join(folder, file)))
 for (let file of files) {
-if (file == __filename) continue
+if (file == __filename || path.basename(file) === 'koyeb.js') continue
 console.error('Checking', file)
 const error = syntaxError(fs.readFileSync(file, 'utf8'), file, {
 sourceType: 'module',

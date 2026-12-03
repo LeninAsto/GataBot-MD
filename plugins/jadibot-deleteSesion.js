@@ -24,7 +24,7 @@ lenguajeGB.smsJBDel() +
 )
 } else {
 try {
-await fs.rmdir('./GataJadiBot/' + uniqid, {recursive: true, force: true})
+await fs.rm('./GataJadiBot/' + uniqid, {recursive: true})
 await conn.sendMessage(m.chat, {text: lenguajeGB.smsJBAdios()}, {quoted: m})
 await conn.sendMessage(m.chat, {text: lenguajeGB.smsJBCerrarS()}, {quoted: m})
 } catch (err) {
