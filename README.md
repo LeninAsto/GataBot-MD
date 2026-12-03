@@ -68,7 +68,7 @@ Inicia con `npm start` y elige QR o código. También puedes usar `npm run code`
 termux-setup-storage
 ```
 ```bash
-pkg update -y && pkg install -y git && git clone https://github.com/GataNina-Li/GataBot-MD.git && cd GataBot-MD && bash gata.sh
+pkg update -y && pkg install -y git && git clone https://github.com/LeninAsto/GataBot-MD.git && cd GataBot-MD && bash gata.sh
 ```
 Para instalar tu fork, sustituye la URL de `git clone` por la de tu repositorio.
 
@@ -85,7 +85,7 @@ termux-setup-storage
 apt update && apt upgrade && pkg install -y git nodejs-lts ffmpeg imagemagick
 ```
 ```bash
-git clone https://github.com/GataNina-Li/GataBot-MD && cd GataBot-MD
+git clone https://github.com/LeninAsto/GataBot-MD && cd GataBot-MD
 ```
 ```bash
 npm install
@@ -101,7 +101,7 @@ npm start
  
 > *Descarga y Descomprime*
 
-<a href="https://github.com/GataNina-Li/GataBot-MD/archive/refs/heads/master.zip">
+<a href="https://github.com/LeninAsto/GataBot-MD/archive/refs/heads/master.zip">
   <img src="https://img.shields.io/badge/GitHub-GataBot_Download_Zip-100000?style=for-the-badge&logo=github&logoColor=white" alt="GitHub-GataBot_Download" />
 </a>
 
@@ -179,18 +179,17 @@ cd && cd GataBot-MD && rm -rf GataBotSession && npm run code
 
 <details>
 <summary><b>Actualizar GataBot</b></summary>
-  
-> **Utiliza esta opción únicamente si deseas actualizar a la última versión de GataBot. Hemos implementado un método ingenioso mediante comandos para realizar la actualización, pero ten en cuenta que al usarla se eliminarán todos los archivos de la versión actual y se reemplazarán con los de la nueva versión. Solo se conservará la base de datos, por lo que será necesario volver a vincular el Bot.**
 
-**Comandos para actualizar GataBot-MD de forma automática**
+Detén el bot y, desde la carpeta del proyecto, descarga los cambios de tu fork e instala sus dependencias:
 
 ```bash
-grep -q 'bash\|wget' <(dpkg -l) || apt install -y bash wget && wget -O - https://raw.githubusercontent.com/GataNina-Li/GataBot-MD/master/update.sh | bash
+cd ~/GataBot-MD
+git pull --ff-only
+npm install --no-audit --no-fund
+npm start
 ```
 
-#### Para que no pierda su progreso en GataBot, estos comandos realizarán un respaldo de su `database.json` y se agregará a la versión más reciente.
-
-> _Estos comandos solo funcionan para TERMUX, REPLIT, LINUX_
+La sesión, la base de datos y config.local.json permanecen en su sitio. Si Git indica que hay cambios locales que impiden actualizar, revísalos antes de continuar.
 
 </details>
 
@@ -232,7 +231,7 @@ grep -q 'bash\|wget' <(dpkg -l) || apt install -y bash wget && wget -O - https:/
 - Descargar e instala Yarn [`Aquí`](https://classic.yarnpkg.com/en/docs/install#windows-stable)
 
 ```bash
-git clone https://github.com/GataNina-Li/GataBot-MD && cd GataBot-MD && npm install && npm start
+git clone https://github.com/LeninAsto/GataBot-MD && cd GataBot-MD && npm install && npm start
 ```
 
 ## 💻 Instalación de FFmpeg para Windows

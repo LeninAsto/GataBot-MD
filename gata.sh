@@ -20,7 +20,7 @@ if [ ! -f package.json ] || ! grep -q '"name": "GataBot-MD"' package.json; then
     echo "Ya existe GataBot-MD. Entra en esa carpeta y ejecuta bash gata.sh."
     exit 1
   fi
-  git clone https://github.com/GataNina-Li/GataBot-MD.git
+  git clone https://github.com/LeninAsto/GataBot-MD.git
   cd GataBot-MD
 fi
 
