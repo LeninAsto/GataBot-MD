@@ -20,6 +20,12 @@ global.owner = [
 '5215539356057'
 ]
 
+const localConfigPath = fileURLToPath(new URL('./config.local.json', import.meta.url))
+if (fs.existsSync(localConfigPath)) {
+const localConfig = JSON.parse(fs.readFileSync(localConfigPath, 'utf8'))
+if (Array.isArray(localConfig.owners) && localConfig.owners.length) global.owner = localConfig.owners
+}
+
 global.mods = []
 global.prems = []
 

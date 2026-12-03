@@ -380,14 +380,18 @@ phoneNumber = await question(chalk.bgBlack(chalk.bold.greenBright(mid.phNumber2(
 phoneNumber = phoneNumber.replace(/\D/g, '')
 if (!phoneNumber.startsWith('+')) phoneNumber = `+${phoneNumber}`
 } while (!(await isValidPhoneNumber(phoneNumber)))
-rl.close()
 addNumber = phoneNumber.replace(/\D/g, '')
+}
+rl.close()
 setTimeout(async () => {
+try {
 let codeBot = await conn.requestPairingCode(addNumber)
 codeBot = codeBot?.match(/.{1,4}/g)?.join('-') || codeBot
 console.log(chalk.bold.white(chalk.bgMagenta(mid.pairingCode)), chalk.bold.white(chalk.white(codeBot)))
-}, 2000)
+} catch (error) {
+console.error('No se pudo obtener el código de vinculación:', error.message)
 }
+}, 2000)
 }
 }
 }

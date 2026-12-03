@@ -10,3 +10,5 @@ GataBotSession/
 GataJadiBot/
 BackupSession/
 database/
+
+config.local.json

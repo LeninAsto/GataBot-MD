@@ -48,6 +48,12 @@
 
 ---
 
+### Configuración rápida
+
+Ejecuta `npm run setup` para guardar uno o varios números de propietario con código de país, por ejemplo `51912345678`. Se guardan en `config.local.json`, que no se sube a Git. El asistente reemplaza la lista de propietarios de `config.js` por los números indicados; solo añade personas de confianza. Si ya tienes una sesión, el instalador conserva tu configuración y puedes ejecutar el asistente cuando quieras.
+
+Inicia con `npm start` y elige QR o código. También puedes usar `npm run code` para escribir el número del bot directamente, o `npm run qr` para escanear el QR. El número del bot y el del propietario pueden ser diferentes. La sesión existente se reutiliza en los siguientes inicios.
+
 ## Instalación por Termux
 
 > [!IMPORTANT]
@@ -62,38 +68,9 @@
 termux-setup-storage
 ```
 ```bash
-apt update -y && yes | apt upgrade && pkg install -y bash wget mpv && wget -O - https://raw.githubusercontent.com/GataNina-Li/GataBot-MD/master/gata.sh | bash
+pkg update -y && pkg install -y git && git clone https://github.com/GataNina-Li/GataBot-MD.git && cd GataBot-MD && bash gata.sh
 ```
-### Edita lo siguiente si deseas usar este método de instalación en tú repositorio previamente hecho un fork
-```js
-// Personalizar enlace de Instalación (Sólo aplica para bifurcaciones/clonacion del repositorio)
-
-// Parámetros editables
-// Reemplaza [usuario] con tu nombre de usuario de GitHub y [repositorio] con el nombre de tu repositorio
-"wget -O - https://raw.githubusercontent.com/[usuario]/[repositorio]/master/gata.sh | bash"
-
-// Ejemplo
-"wget -O - https://raw.githubusercontent.com/GataNina-Li/GataBot-MD/master/gata.sh | bash"
-
-````
-#### MODIFICAR ARCHIVO [`gata.sh`](https://github.com/GataNina-Li/GataBot-MD/blob/master/gata.sh)
-```js
-// Líneas a modificar:
-
-// Línea 205:
-// Reemplaza [usuario] con tu nombre de usuario en GitHub y [repositorio] con el nombre de tu repositorio
-// Ejemplo: git clone https://github.com/GataNina-Li/GataBot-MD.git
-"git clone https://github.com/[usuario]/[repositorio].git"
-
-// Línea 209:
-// Reemplaza [repositorio] con el nombre de tu repositorio
-// Ejemplo: cd GataBot-MD
-"cd [repositorio]"
-
-// Una vez hecho estos cambios, ejecuta el enlace personalizado de Instalación Automática en Termux
-````
-
-> **Si solo quieres usar la Instalación Automática sin realizar Bifurcación y modificación de archivo simplemente usa los comandos originales al inicio de esta opción de Instalación**
+Para instalar tu fork, sustituye la URL de `git clone` por la de tu repositorio.
 
 </details>
 
@@ -105,13 +82,13 @@ apt update -y && yes | apt upgrade && pkg install -y bash wget mpv && wget -O - 
 termux-setup-storage
 ```
 ```bash
-apt update && apt upgrade && pkg install -y git nodejs ffmpeg imagemagick yarn
+apt update && apt upgrade && pkg install -y git nodejs-lts ffmpeg imagemagick
 ```
 ```bash
 git clone https://github.com/GataNina-Li/GataBot-MD && cd GataBot-MD
 ```
 ```bash
-yarn install && npm install
+npm install
 ```
 ```bash
 npm start
@@ -136,15 +113,11 @@ termux-setup-storage
 ```
 
 ```bash
-apt update && apt upgrade && pkg install -y git nodejs ffmpeg imagemagick yarn
+apt update && apt upgrade && pkg install -y git nodejs-lts ffmpeg imagemagick
 ```
 
 ```bash
 cd storage/downloads/GataBot-MD-master/GataBot-MD-master
-```
-
-```bash
-yarn install
 ```
 
 ```bash
@@ -259,7 +232,7 @@ grep -q 'bash\|wget' <(dpkg -l) || apt install -y bash wget && wget -O - https:/
 - Descargar e instala Yarn [`Aquí`](https://classic.yarnpkg.com/en/docs/install#windows-stable)
 
 ```bash
-git clone https://github.com/GataNina-Li/GataBot-MD && cd GataBot-MD && npm install && npm update && node .
+git clone https://github.com/GataNina-Li/GataBot-MD && cd GataBot-MD && npm install && npm start
 ```
 
 ## 💻 Instalación de FFmpeg para Windows
