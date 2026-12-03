@@ -22,7 +22,16 @@ try {
       owners = null
     }
   } while (!owners)
-  writeFileSync(configPath, JSON.stringify({ ...current, owners }, null, 2) + '\n', { mode: 0o600 })
+  let botNumberCode
+  do {
+    const answer = (await rl.question(`Numero del bot con codigo de pais${current.botNumberCode ? ' (Enter para conservar; 0 para borrar)' : ' (Enter para preguntar al vincular)'}: `)).trim()
+    botNumberCode = answer === '0' ? '' : answer ? answer.replace(/[\s()+-]/g, '') : (current.botNumberCode || '')
+    if (botNumberCode && !/^[1-9]\d{7,14}$/.test(botNumberCode)) {
+      console.log('Numero invalido. Usa entre 8 y 15 digitos, incluido el codigo del pais.')
+      botNumberCode = null
+    }
+  } while (botNumberCode === null)
+  writeFileSync(configPath, JSON.stringify({ ...current, owners, botNumberCode }, null, 2) + '\n', { mode: 0o600 })
   console.log('\nConfiguración guardada. Al iniciar, elige QR o código para vincular el bot.')
 } catch (error) {
   console.error(`No se pudo completar la configuración: ${error.message}`)

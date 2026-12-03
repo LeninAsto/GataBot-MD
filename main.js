@@ -281,8 +281,24 @@ const {state, saveState, saveCreds} = await useMultiFileAuthState(global.authFil
 const msgRetryCounterMap = new Map()
 const msgRetryCounterCache = new NodeCache({stdTTL: 0, checkperiod: 0})
 const userDevicesCache = new NodeCache({stdTTL: 0, checkperiod: 0})
-const {version} = await fetchLatestBaileysVersion()
-let phoneNumber = global.botNumberCode
+let version
+try {
+const response = await fetch('https://web.whatsapp.com/sw.js', {
+headers: {'sec-fetch-site': 'none', 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'},
+signal: AbortSignal.timeout(10000)
+})
+if (!response.ok) throw new Error(`HTTP ${response.status}`)
+const match = (await response.text()).match(/\\?"client_revision\\?":\s*(\d+)/)
+if (!match) throw new Error('client_revision no encontrado')
+version = [2, 3000, Number(match[1])]
+} catch (error) {
+console.warn('No se pudo obtener la version de WhatsApp Web; usando la version de Baileys:', error.message)
+const fallback = await fetchLatestBaileysVersion()
+version = fallback.version
+}
+const localConfigPath = join(__dirname, 'config.local.json')
+let localConfig = existsSync(localConfigPath) ? JSON.parse(readFileSync(localConfigPath, 'utf8')) : {}
+let phoneNumber = global.botNumberCode || localConfig.botNumberCode || ''
 const methodCodeQR = process.argv.includes('qr')
 const methodCode = !!phoneNumber || process.argv.includes('code')
 const MethodMobile = process.argv.includes('mobile')
@@ -304,14 +320,14 @@ resolver(respuesta.trim())
 
 let opcion
 if (methodCodeQR) opcion = '1'
-if (!methodCodeQR && !methodCode && !fs.existsSync(`./${global.authFile}/creds.json`)) {
+if (!methodCodeQR && !methodCode && !state.creds.registered) {
 do {
 let lineM = '⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ 》'
 opcion = await question(
 `╭${lineM}  \n┊ ${chalk.blueBright('╭┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')}\n┊ ${chalk.blueBright('┊')} ${chalk.blue.bgBlue.bold.cyan(mid.methodCode1)}\n┊ ${chalk.blueBright('╰┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')}   \n┊ ${chalk.blueBright('╭┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')}     \n┊ ${chalk.blueBright('┊')} ${chalk.green.bgMagenta.bold.yellow(mid.methodCode2)}\n┊ ${chalk.blueBright('┊')} ${chalk.bold.redBright(`⇢  ${mid.methodCode3} 1:`)} ${chalk.greenBright(mid.methodCode4)}\n┊ ${chalk.blueBright('┊')} ${chalk.bold.redBright(`⇢  ${mid.methodCode3} 2:`)} ${chalk.greenBright(mid.methodCode5)}\n┊ ${chalk.blueBright('╰┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')}\n┊ ${chalk.blueBright('╭┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')}     \n┊ ${chalk.blueBright('┊')} ${chalk.italic.magenta(mid.methodCode6)}\n┊ ${chalk.blueBright('┊')} ${chalk.italic.magenta(mid.methodCode7)}\n┊ ${chalk.blueBright('╰┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')} \n┊ ${chalk.blueBright('╭┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')}    \n┊ ${chalk.blueBright('┊')} ${chalk.red.bgRed.bold.green(mid.methodCode8)}\n┊ ${chalk.blueBright('┊')} ${chalk.italic.cyan(mid.methodCode9)}\n┊ ${chalk.blueBright('┊')} ${chalk.italic.cyan(mid.methodCode10)}\n┊ ${chalk.blueBright('┊')} ${chalk.bold.yellow(`npm run qr ${chalk.italic.magenta(`(${mid.methodCode12})`)}`)}\n┊ ${chalk.blueBright('┊')} ${chalk.bold.yellow(`npm run code ${chalk.italic.magenta(`(${mid.methodCode13})`)}`)}\n┊ ${chalk.blueBright('┊')} ${chalk.bold.yellow(`npm start ${chalk.italic.magenta(`(${mid.methodCode14})`)}`)}\n┊ ${chalk.blueBright('╰┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')} \n╰${lineM}\n${chalk.bold.magentaBright('---> ')}`
 )
 if (!/^[1-2]$/.test(opcion)) console.log(chalk.bold.redBright(mid.methodCode11(chalk)))
-} while ((opcion !== '1' && opcion !== '2') || fs.existsSync(`./${global.authFile}/creds.json`))
+} while (opcion !== '1' && opcion !== '2')
 }
 
 const filterStrings = [
@@ -360,15 +376,15 @@ msgRetryCounterCache: msgRetryCounterCache || new Map(),
 userDevicesCache: userDevicesCache || new Map(),
 defaultQueryTimeoutMs: undefined,
 cachedGroupMetadata: (jid) => global.conn?.chats?.[jid] ?? {},
-version: [2, 3000, 1033959288],
+version,
 keepAliveIntervalMs: 55000,
 maxIdleTimeMs: 60000
 }
 
 global.conn = makeWASocket(connectionOptions)
 
-if (!fs.existsSync(`./${global.authFile}/creds.json`)) {
-if (opcion === '2' || methodCode) {
+if (!state.creds.registered) {
+if (!methodCodeQR && (opcion === '2' || methodCode)) {
 opcion = '2'
 if (!conn.authState.creds.registered) {
 let addNumber
@@ -381,6 +397,8 @@ phoneNumber = phoneNumber.replace(/\D/g, '')
 if (!phoneNumber.startsWith('+')) phoneNumber = `+${phoneNumber}`
 } while (!(await isValidPhoneNumber(phoneNumber)))
 addNumber = phoneNumber.replace(/\D/g, '')
+localConfig.botNumberCode = addNumber
+writeFileSync(localConfigPath, JSON.stringify(localConfig, null, 2) + '\n', {mode: 0o600})
 }
 rl.close()
 setTimeout(async () => {
@@ -469,6 +487,10 @@ printingNoConn = false
 }
 
 const code = lastDisconnect?.error?.output?.statusCode || lastDisconnect?.error?.output?.payload?.statusCode
+if (connection === 'close' && code === 405) {
+await logCritical('WhatsApp rechazo la conexion (405). Comprueba la version de Baileys y vuelve a intentarlo mas tarde.')
+return
+}
 if (code && code !== DisconnectReason.loggedOut && conn?.ws.socket == null) {
 await global.reloadHandler(true).catch(console.error)
 global.timestamp.connect = new Date()
