@@ -381,38 +381,24 @@ keepAliveIntervalMs: 55000,
 maxIdleTimeMs: 60000
 }
 
-global.conn = makeWASocket(connectionOptions)
-
-if (!state.creds.registered) {
-if (!methodCodeQR && (opcion === '2' || methodCode)) {
+let pairingNumber = ''
+if (!state.creds.registered && !methodCodeQR && (opcion === '2' || methodCode)) {
 opcion = '2'
-if (!conn.authState.creds.registered) {
-let addNumber
-if (!!phoneNumber) {
-addNumber = phoneNumber.replace(/[^0-9]/g, '')
+if (phoneNumber) {
+pairingNumber = phoneNumber.replace(/\D/g, '')
 } else {
 do {
 phoneNumber = await question(chalk.bgBlack(chalk.bold.greenBright(mid.phNumber2(chalk))))
-phoneNumber = phoneNumber.replace(/\D/g, '')
-if (!phoneNumber.startsWith('+')) phoneNumber = `+${phoneNumber}`
+phoneNumber = `+${phoneNumber.replace(/\D/g, '')}`
 } while (!(await isValidPhoneNumber(phoneNumber)))
-addNumber = phoneNumber.replace(/\D/g, '')
-localConfig.botNumberCode = addNumber
+pairingNumber = phoneNumber.replace(/\D/g, '')
+localConfig.botNumberCode = pairingNumber
 writeFileSync(localConfigPath, JSON.stringify(localConfig, null, 2) + '\n', {mode: 0o600})
 }
 rl.close()
-setTimeout(async () => {
-try {
-let codeBot = await conn.requestPairingCode(addNumber)
-codeBot = codeBot?.match(/.{1,4}/g)?.join('-') || codeBot
-console.log(chalk.bold.white(chalk.bgMagenta(mid.pairingCode)), chalk.bold.white(chalk.white(codeBot)))
-} catch (error) {
-console.error('No se pudo obtener el código de vinculación:', error.message)
 }
-}, 2000)
-}
-}
-}
+
+global.conn = makeWASocket(connectionOptions)
 
 conn.isInit = false
 conn.well = false
@@ -448,19 +434,6 @@ console.log(`[🗑️] Respaldo antiguo eliminado: ${oldest}`)
 }
 }
 
-const restoreCreds = async () => {
-const backups = fs
-.readdirSync(respaldoDir)
-.filter((file) => file.startsWith('creds-') && file.endsWith('.json'))
-.sort((a, b) => fs.statSync(join(respaldoDir, b)).mtimeMs - fs.statSync(join(respaldoDir, a)).mtimeMs)
-if (backups.length === 0) {
-console.log('[⚠] No hay respaldos disponibles para restaurar.')
-return
-}
-const latestBackup = join(respaldoDir, backups[0])
-fs.copyFileSync(latestBackup, credsFile)
-console.log(`[✅] Restaurado desde respaldo: ${backups[0]}`)
-}
 
 setInterval(
 async () => {
@@ -470,69 +443,64 @@ console.log('[♻️] Respaldo periódico realizado.')
 5 * 60 * 1000
 )
 
-let printingNoConn = false
+let reconnectTimer
+let reconnectAttempts = 0
+const pairingSockets = new WeakSet()
 async function connectionUpdate(update) {
+const socket = this
+if (socket !== global.conn) return
 const {connection, lastDisconnect, isNewLogin, qr} = update
 global.stopped = connection
-if (isNewLogin) conn.isInit = true
+if (isNewLogin) socket.isInit = true
 
-if (connection === 'close' && !existsSync(`./${global.authFile}/creds.json`)) {
-if (!printingNoConn) {
-printingNoConn = true
-await logCritical(chalk.bold.redBright('⚠️ SIN CONEXIÓN, BORRE LA CARPETA GataBotSession Y ESCANEA EL CÓDIGO QR ⚠️'))
-setTimeout(() => {
-printingNoConn = false
-}, 1500)
+if (qr && pairingNumber && !state.creds.registered && !pairingSockets.has(socket)) {
+pairingSockets.add(socket)
+try {
+let codeBot = await socket.requestPairingCode(pairingNumber)
+codeBot = codeBot?.match(/.{1,4}/g)?.join('-') || codeBot
+console.log(chalk.bold.white(chalk.bgMagenta(mid.pairingCode)), chalk.bold.white(codeBot))
+} catch (error) {
+console.error('No se pudo obtener el codigo de vinculacion:', error.message)
 }
 }
+if (global.db.data == null) loadDatabase()
+if (qr && (opcion === '1' || methodCodeQR)) console.log(chalk.bold.yellow(mid.mCodigoQR))
 
-const code = lastDisconnect?.error?.output?.statusCode || lastDisconnect?.error?.output?.payload?.statusCode
-if (connection === 'close' && code === 405) {
-await logCritical('WhatsApp rechazo la conexion (405). Comprueba la version de Baileys y vuelve a intentarlo mas tarde.')
+if (connection === 'open') {
+reconnectAttempts = 0
+console.log(chalk.bold.greenBright(mid.mConexion))
+await joinChannels(socket)
 return
 }
-if (code && code !== DisconnectReason.loggedOut && conn?.ws.socket == null) {
-await global.reloadHandler(true).catch(console.error)
-global.timestamp.connect = new Date()
-}
+if (connection !== 'close') return
 
-if (global.db.data == null) loadDatabase()
-if ((qr != 0 && qr != undefined) || methodCodeQR) {
-if (opcion == '1' || methodCodeQR) console.log(chalk.bold.yellow(mid.mCodigoQR))
+const error = lastDisconnect?.error
+const code = error?.output?.statusCode || error?.output?.payload?.statusCode
+console.error(`Conexion cerrada. Codigo: ${code || 'desconocido'}. Motivo: ${error?.message || 'sin detalle'}`)
+if (code === 405) {
+console.error('WhatsApp rechazo la conexion (405). Comprueba la version de Baileys antes de reintentar.')
+return
 }
-
-if (connection == 'open') {
-console.log(chalk.bold.greenBright(mid.mConexion))
-await joinChannels(conn)
+if (code === DisconnectReason.loggedOut || code === DisconnectReason.badSession || code === DisconnectReason.connectionReplaced) {
+console.error('La sesion no se reconectara automaticamente. Revisa el estado de los dispositivos vinculados en WhatsApp.')
+return
 }
-
-let reason = new Boom(lastDisconnect?.error)?.output?.statusCode
-if (connection === 'close') {
-if (reason === DisconnectReason.badSession) {
-console.log(chalk.bold.cyanBright(lenguajeGB['smsConexionOFF']()))
-} else if (reason === DisconnectReason.connectionClosed) {
-console.log(chalk.bold.magentaBright(lenguajeGB['smsConexioncerrar']()))
-await restoreCreds()
-await global.reloadHandler(true).catch(console.error)
-} else if (reason === DisconnectReason.connectionLost) {
-console.log(chalk.bold.blueBright(lenguajeGB['smsConexionperdida']()))
-await restoreCreds()
-await global.reloadHandler(true).catch(console.error)
-} else if (reason === DisconnectReason.connectionReplaced) {
-console.log(chalk.bold.yellowBright(lenguajeGB['smsConexionreem']()))
-} else if (reason === DisconnectReason.loggedOut) {
-console.log(chalk.bold.redBright(lenguajeGB['smsConexionOFF']()))
-await global.reloadHandler(true).catch(console.error)
-} else if (reason === DisconnectReason.restartRequired) {
-console.log(chalk.bold.cyanBright(lenguajeGB['smsConexionreinicio']()))
-await global.reloadHandler(true).catch(console.error)
-} else if (reason === DisconnectReason.timedOut) {
-console.log(chalk.bold.yellowBright(lenguajeGB['smsConexiontiem']()))
-await global.reloadHandler(true).catch(console.error)
-} else {
-console.log(chalk.bold.redBright(lenguajeGB['smsConexiondescon'](reason, connection)))
+if (reconnectTimer) return
+if (reconnectAttempts >= 5) {
+console.error('Se detuvieron los reintentos. Revisa el codigo y motivo mostrados arriba antes de volver a iniciar.')
+return
 }
+const delay = Math.min(3000 * 2 ** reconnectAttempts, 30000)
+reconnectAttempts++
+console.log(`Reintentando en ${delay / 1000} segundos (${reconnectAttempts}/5)...`)
+reconnectTimer = setTimeout(async () => {
+reconnectTimer = null
+try {
+await global.reloadHandler(true)
+} catch (error) {
+console.error('No se pudo reconectar:', error.message)
 }
+}, delay)
 }
 
 process.on('uncaughtException', console.error)
@@ -547,18 +515,12 @@ if (fn && typeof fn === 'function') conn.ev.on(ev, fn)
 }
 
 global.reloadHandler = async function (restatConn) {
-try {
-const Handler = await import(`./handler.js?update=${Date.now()}`).catch(console.error)
-if (Handler && Object.keys(Handler).length) handler = Handler
-} catch (e) {
-console.error(e)
-}
 if (restatConn) {
 const oldChats = global.conn.chats
+conn.ev.removeAllListeners?.()
 try {
 global.conn.ws.close()
 } catch {}
-conn.ev.removeAllListeners?.()
 global.conn = makeWASocket(connectionOptions, {chats: oldChats})
 isInit = true
 }
@@ -598,6 +560,8 @@ safeOn('creds.update', conn.credsUpdate)
 isInit = false
 return true
 }
+
+await global.reloadHandler()
 
 if (global.gataJadibts) {
 const readRutaJadiBot = fs.readdirSync(global.rutaJadiBot)
@@ -670,7 +634,6 @@ global.plugins = Object.fromEntries(Object.entries(global.plugins).sort(([a], [b
 }
 Object.freeze(global.reload)
 watch(pluginFolder, global.reload)
-await global.reloadHandler()
 
 async function _quickTest() {
 const procs = [
