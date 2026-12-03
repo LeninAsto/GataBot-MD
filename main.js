@@ -1,6 +1,7 @@
 process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '1'
 import './config.js'
 import './plugins/_content.js'
+import { enableSoundStickers } from './lib/sound-sticker.js'
 import { createRequire } from 'module'
 import path, {join} from 'path'
 import { fileURLToPath, pathToFileURL } from 'url'
@@ -82,6 +83,7 @@ if (typeof global.atob !== 'function') {
 global.atob = (b64) => Buffer.from(b64, 'base64').toString('binary')
 }
 
+enableSoundStickers((await import('@whiskeysockets/baileys')).proto)
 protoType()
 serialize()
 

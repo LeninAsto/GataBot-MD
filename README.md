@@ -54,6 +54,12 @@ Ejecuta `npm run setup` para guardar uno o varios números de propietario con c�
 
 Inicia con `npm start` y elige QR o código. También puedes usar `npm run code` para escribir el número del bot directamente, o `npm run qr` para escanear el QR. El número del bot y el del propietario pueden ser diferentes. La sesión existente se reutiliza en los siguientes inicios.
 
+### Identidades privadas y stickers con sonido
+
+WhatsApp puede identificar a una persona mediante un ID `@lid` sin compartir su número. El comando `.miid` muestra tu ID actual. Si necesitas dar permisos de propietario a esa identidad, agrégala completa con `npm run setup`; no se convierte en un número de teléfono.
+
+Responde a un video con audio de hasta 10 segundos con `.stickersonido` para crear un sticker con sonido. Necesitas FFmpeg con `libwebp` y `libopus`. La compatibilidad con este formato reciente es experimental y depende también de la versión de WhatsApp del destinatario.
+
 ## Instalación por Termux
 
 > [!IMPORTANT]

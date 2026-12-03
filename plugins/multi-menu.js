@@ -1076,6 +1076,7 @@ let menuA = `🧸 ${lenguajeGB['smsConfi2']()} *${username}*
 ╰┄┄┄┄〔 *𓃠 ${vs}* 〕┄┄┄┄⊱
 ⠇ ${lenguajeGB['smsTex22']()} 🎐🧸
 ∘ _${usedPrefix}sticker | s *imagen o video*_
+∘ _${usedPrefix}stickersonido *video con audio*_
 ∘ _${usedPrefix}sticker | s *url de tipo jpg*_
 ∘ _${usedPrefix}emojimix *😺+😆*_
 ∘ _${usedPrefix}scircle | círculo *imagen*_

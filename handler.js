@@ -1,5 +1,6 @@
 import { generateWAMessageFromContent } from '@whiskeysockets/baileys'
 import { smsg } from './lib/simple.js'
+import { normalizeOwner } from './lib/identity.js'
 import { format } from 'util'
 import { fileURLToPath } from 'url'
 import path, {join} from 'path'
@@ -1134,10 +1135,9 @@ prefix = new RegExp('^' + settings.prefix.replace(/[|\\{}()[\]^$+*.\-\^]/g, '\\$
 } else {
 prefix = new RegExp('') // Permite comandos sin prefijo
 }
-const detectwhat = m.sender.includes('@lid') ? '@lid' : '@s.whatsapp.net'
-const isROwner = [...global.owner.map((number) => number)].map((v) => v.replace(/[^0-9]/g, '') + detectwhat).includes(m.sender)
+const isROwner = global.owner.some((value) => normalizeOwner(value) === m.sender)
 const isOwner = isROwner || m.fromMe
-const isMods = isOwner || global.mods.map((v) => v.replace(/[^0-9]/g, '') + detectwhat).includes(m.sender)
+const isMods = isOwner || global.mods.some((value) => normalizeOwner(value) === m.sender)
 //const isPrems = isROwner || global.prems.map(v => v.replace(/[^0-9]/g, '') + detectwhat).includes(m.sender)
 const isPrems = isROwner || global.db.data.users[m.sender].premiumTime > 0
 

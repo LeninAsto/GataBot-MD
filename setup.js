@@ -12,13 +12,14 @@ try {
   if (existsSync(configPath)) current = JSON.parse(readFileSync(configPath, 'utf8'))
   console.log('\nConfiguración del propietario / Owner setup')
   console.log('Incluye el código del país. Ejemplo para Perú: 51912345678.')
-  console.log('El propietario puede administrar el bot; usa solo números de confianza.')
+  console.log('Tambien puedes usar un ID completo terminado en @lid, obtenido con .miid.')
+  console.log('El propietario puede administrar el bot; usa solo identidades de confianza.')
   let owners
   do {
     const answer = (await rl.question(`Número(s) del propietario, separados por comas${current.owners?.length ? ' (Enter para conservar)' : ''}: `)).trim()
     owners = answer ? answer.split(',').map(number => number.replace(/[\s()+-]/g, '')) : current.owners
-    if (!Array.isArray(owners) || !owners.length || owners.some(number => !/^[1-9]\d{7,14}$/.test(number))) {
-      console.log('Número inválido. Usa entre 8 y 15 dígitos, incluido el código del país.')
+    if (!Array.isArray(owners) || !owners.length || owners.some(number => !/^(?:[1-9]\d{7,14}|[1-9]\d{5,20}@lid)$/.test(number))) {
+      console.log('Identidad invalida. Usa numero internacional o un ID completo terminado en @lid.')
       owners = null
     }
   } while (!owners)
