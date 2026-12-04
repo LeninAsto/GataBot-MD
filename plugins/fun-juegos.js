@@ -450,7 +450,7 @@ m.reply(top, null, {mentions: conn.parseMention(top)})
 
 // ------------------------------------------------------------------------------------------------------------------------------------------------
 
-if (command == 'toppajer@s') {
+if (command == 'toppajer@s' || command == 'toppajeros') {
 let top = `*_😏TOP L@S MAS PAJEROS/AS DEL GRUPO💦_* 
     
 *_1.- 🥵 ${user(a)}_* 💦
@@ -587,7 +587,7 @@ handler.help = ['love', 'gay2', 'lesbiana', 'pajero', 'pajera', 'puto', 'puta', 
 )
 handler.tags = ['calculator']
 handler.command =
-/^love|gay2|lesbiana|pajero|pajera|puto|puta|manco|manca|rata|prostituta|prostituto|amigorandom|amistad|regalar|dar|enviar|meter|chupar|metersela|retar|formarpareja|formarparejas|gay|personalidad|pregunta|preguntas|apakah|ship|shippear|topgays|topputos|toplindos|toplind@s|topput@s|toppajer@s|toppajeros|topshipost|topshiposters|toppanafresco|topgrasa|toppanafrescos|toplagrasa|topintegrante|topintegrantes|topotakus|topfamosos|topfamos@s|topsostero|topparejas|top5parejas|Doxxeo|doxxeo|doxxear|Doxxear|doxeo|doxear|doxxeame|doxeame|ruletas|ruleta|suerte|sorteo/i
+/^(?:love|gay2|lesbiana|pajero|pajera|puto|puta|manco|manca|rata|prostituta|prostituto|amigorandom|amistad|formarpareja|formarparejas|gay|personalidad|pregunta|preguntas|apakah|ship|shippear|topgays|topputos|toplindos|toplind@s|topput@s|toppajer@s|toppajeros|topshipost|topshiposters|toppanafresco|topgrasa|toppanafrescos|toplagrasa|topintegrante|topintegrantes|topotakus|topfamosos|topfamos@s|topsostero|topparejas|top5parejas|Doxxeo|doxxeo|doxxear|Doxxear|doxeo|doxear|doxxeame|doxeame|ruletas|ruleta|suerte|sorteo)$/i
 handler.exp = 100
 handler.group = true
 handler.register = true

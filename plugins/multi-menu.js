@@ -2,7 +2,6 @@ import { xpRange } from '../lib/levelling.js'
 import PhoneNumber from 'awesome-phonenumber'
 import { promises } from 'fs'
 import { join } from 'path'
-import fetch from 'node-fetch'
 let handler = async (m, {conn, usedPrefix, command, args, usedPrefix: _p, __dirname, isOwner, text, isAdmin, isROwner}) => {
 try {
 const {levelling} = '../lib/levelling.js'
@@ -76,22 +75,12 @@ let user = global.db.data.users[m.sender]
 //user.registered = false
 
 let pp = gataVidMenu
-let fsizedoc = '1'.repeat(10)
-let adReply = {
-fileLength: fsizedoc,
-seconds: fsizedoc,
-contextInfo: {
-forwardingScore: fsizedoc,
-externalAdReply: {
-showAdAttribution: true,
-title: wm,
-body: '👋 ' + username,
-mediaUrl: ig,
-description: 'Hola',
-previewType: 'PHOTO',
-thumbnail: Buffer.from(await (await fetch(gataMenu)).arrayBuffer()),
-sourceUrl: redesMenu
-}
+const sendMenu = async (...args) => {
+try {
+return await conn.sendFile(...args)
+} catch (error) {
+console.warn('No se pudo enviar la imagen del menu:', error.message)
+return await conn.sendMessage(m.chat, {text: args[3]}, {quoted: m})
 }
 }
 
@@ -211,7 +200,7 @@ let menuA = `🎧 ${lenguajeGB['smsConfi2']()} *${username}*
 ∘ _${usedPrefix}smooth_
 ∘ _${usedPrefix}tupai_
 `.trim()
-await conn.sendFile(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
+await sendMenu(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
 contextInfo: {
 mentionedJid,
 externalAdReply: {
@@ -252,7 +241,7 @@ let menuA = `🎈 ${lenguajeGB['smsConfi2']()} *${username}*
 ∘ _${usedPrefix}spotifysearch_
 ∘ _${usedPrefix}wiki | wikipedia *texto*_
 `.trim()
-await conn.sendFile(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
+await sendMenu(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
 contextInfo: {
 mentionedJid,
 externalAdReply: {
@@ -379,7 +368,7 @@ ${lenguajeGB['smsTex7']()}
 ∘ _${usedPrefix}${lenguajeGB.lenguaje() == 'es' ? temaX[83][0] : temaX[83][1]}_
 ∘ _${usedPrefix}${lenguajeGB.lenguaje() == 'es' ? temaX[84][0] : temaX[84][1]}_
 ∘ _${usedPrefix}${lenguajeGB.lenguaje() == 'es' ? temaX[85][0] : temaX[85][1]}_`.trim()
-await conn.sendFile(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
+await sendMenu(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
 contextInfo: {
 mentionedJid,
 externalAdReply: {
@@ -421,7 +410,16 @@ title: null,
 buttonText: lenguajeGB.smsList6(),
 sections
 }
-conn.sendMessage(m.chat, listMessage, {quoted: fkontak})
+const nativeSections = sections.map((section) => ({
+...section,
+rows: section.rows.map(({rowId, ...row}) => ({...row, id: rowId}))
+}))
+try {
+await conn.sendList(m.chat, listMessage.footer, listMessage.text, listMessage.buttonText, nativeSections, m)
+} catch (error) {
+const choices = nativeSections.flatMap((section) => section.rows.map((row) => `${row.title || row.description}: ${row.id}`))
+await conn.sendMessage(m.chat, {text: `${listMessage.text}\n\n${choices.join('\n')}`}, {quoted: m})
+}
 }
 if (command == 'convertidormenu') {
 //convertidor
@@ -444,7 +442,7 @@ let menuA = `📍 ${lenguajeGB['smsConfi2']()} *${username}*
 ∘ _${usedPrefix}toenlace  *video, imagen o audio*_
 ∘ _${usedPrefix}tts es *texto*_
 `.trim()
-await conn.sendFile(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
+await sendMenu(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
 contextInfo: {
 mentionedJid,
 externalAdReply: {
@@ -505,7 +503,7 @@ let menuA = `🪄 ${lenguajeGB['smsConfi2']()} *${username}*
 ∘ _${usedPrefix}morse decodificar *morse*_
 ∘ _${usedPrefix}drive | dldrive *link*_
 `.trim()
-await conn.sendFile(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
+await sendMenu(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
 contextInfo: {
 mentionedJid,
 externalAdReply: {
@@ -578,7 +576,7 @@ let menuA = `🎠 ${lenguajeGB['smsConfi2']()} *${username}*
 ∘ _${usedPrefix}suerte_
 ∘ _${usedPrefix}ruletadelban_
 `.trim()
-await conn.sendFile(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
+await sendMenu(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
 contextInfo: {
 mentionedJid,
 externalAdReply: {
@@ -641,7 +639,7 @@ let menuA = `🔰 ${lenguajeGB['smsConfi2']()} *${username}*
 ∘ _${usedPrefix}on_
 ∘ _${usedPrefix}off_
 `.trim()
-await conn.sendFile(m.chat, gataImg.getRandom(), 'lp.jpg', menuA, fkontak, false, {
+await sendMenu(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
 contextInfo: {
 mentionedJid,
 externalAdReply: {
@@ -685,7 +683,7 @@ let menuA = `🔩 ${lenguajeGB['smsConfi2']()} *${username}*
 ∘ _${usedPrefix}encuesta | poll *Motivo*_
 ∘ _${usedPrefix}horario_
 `.trim()
-await conn.sendFile(m.chat, pp, 'lp.jpg', menuA, fkontak, false, {
+await sendMenu(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
 contextInfo: {
 mentionedJid,
 externalAdReply: {
@@ -732,7 +730,7 @@ let menuA = `🌟 ${lenguajeGB['smsConfi2']()} *${username}*
 ∘ _términos y condiciones_
 ∘ _Bot_ 
 `.trim()
-await conn.sendFile(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
+await sendMenu(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
 contextInfo: {
 mentionedJid,
 externalAdReply: {
@@ -771,7 +769,7 @@ let menuA = `✨ ${lenguajeGB['smsConfi2']()} *${username}*
 ∘ _${usedPrefix}pixelar_
 ∘ _${usedPrefix}blur_
 `.trim()
-await conn.sendFile(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
+await sendMenu(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
 contextInfo: {
 mentionedJid,
 externalAdReply: {
@@ -829,7 +827,7 @@ let menuA = `⛲ ${lenguajeGB['smsConfi2']()} *${username}*
 ∘ ${usedPrefix}cardchristmas *Texto*
 ∘ ${usedPrefix}flowercard *Texto*
 `.trim()
-await conn.sendFile(m.chat, pp, 'lp.jpg', menuA, fkontak, false, {
+await sendMenu(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
 contextInfo: {
 mentionedJid,
 externalAdReply: {
@@ -888,7 +886,7 @@ let menuA = `🛂 ${lenguajeGB['smsConfi2']()} *${username}*
 ∘ _${usedPrefix}añadirxp *@tag cantidad*_
 ∘ _${usedPrefix}añadirgatacoins *@tag cantidad*_
 `.trim()
-await conn.sendFile(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
+await sendMenu(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
 contextInfo: {
 mentionedJid,
 externalAdReply: {
@@ -969,7 +967,7 @@ let menuA = `⛩️ ${lenguajeGB['smsConfi2']()} *${username}*
 ∘ _${usedPrefix}sakura_
 ∘ _${usedPrefix}cosplay_
 `.trim()
-await conn.sendFile(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
+await sendMenu(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
 contextInfo: {
 mentionedJid,
 externalAdReply: {
@@ -1045,7 +1043,7 @@ let menuA = `🪅 ${lenguajeGB['smsConfi2']()} *${username}*
 ∘ _${usedPrefix}rob | robar_
 ∘ _${usedPrefix}crime_
 `.trim()
-await conn.sendFile(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
+await sendMenu(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
 contextInfo: {
 mentionedJid,
 externalAdReply: {
@@ -1100,7 +1098,7 @@ let menuA = `🧸 ${lenguajeGB['smsConfi2']()} *${username}*
 ∘ _${usedPrefix}stickerfilter *efecto : responder a imagen*_
 ∘ _${usedPrefix}cs *:* cs2_
 `.trim()
-await conn.sendFile(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
+await sendMenu(m.chat, gataImg, 'lp.jpg', menuA, fkontak, false, {
 contextInfo: {
 mentionedJid,
 externalAdReply: {

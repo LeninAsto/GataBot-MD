@@ -1,13 +1,3 @@
-let handler = (m) => m
-handler.all = async function (m) {
-let chat = global.db.data.chats[m.chat]
-if (m.isBot || m.sender.includes('bot') || m.sender.includes('Bot')) return true
-if (chat.isBanned) return
-global.db.data.users[m.sender].money += 50
-global.db.data.users[m.sender].exp += 50
-if (m.fromMe) return !0
-if (!db.data.chats[m.chat].audios) return
-
 const audioMap = [
 {regex: /^A Bueno master|Bueno master|Bueno Máster|🫂$/i, url: 'https://qu.ax/xynz.mp3'},
 {regex: /^Chupame|Pingo|Qliao$/i, url: 'https://qu.ax/SCpi.mp3'},
@@ -133,15 +123,34 @@ url: 'https://qu.ax/QSyP.mp3'
 {regex: /(vetealavrg|vete a la vrg|vete a la verga)/gi, url: 'https://qu.ax/pXts.mp3'}
 ]
 
-let matchedAudio = audioMap.find((audio) => audio.regex.test(m.text))
+export function findAudio(text) {
+if (typeof text !== 'string') return null
+return audioMap.find(({regex}) => {
+regex.lastIndex = 0
+return regex.test(text)
+}) || null
+}
+
+let handler = (m) => m
+handler.all = async function (m) {
+let chat = global.db.data.chats[m.chat]
+if (m.isBot || m.sender.includes('bot') || m.sender.includes('Bot')) return true
+if (chat.isBanned) return
+if (m.fromMe) return !0
+if (!db.data.chats[m.chat].audios) return
+
+
+
+let matchedAudio = findAudio(m.text)
 
 if (matchedAudio) {
 try {
-this.sendPresenceUpdate('recording', m.chat)
-this.sendMessage(m.chat, {audio: {url: matchedAudio.url}, fileName: 'error.mp3', mimetype: 'audio/mp4', ptt: true}, {quoted: m})
+await this.sendPresenceUpdate('recording', m.chat).catch(() => {})
+await this.sendMessage(m.chat, {audio: {url: matchedAudio.url}, fileName: 'error.mp3', mimetype: 'audio/mp4', ptt: true}, {quoted: m})
+global.db.data.users[m.sender].money += 50
+global.db.data.users[m.sender].exp += 50
 } catch (e) {
 console.error(e)
-} finally {
 }
 }
 

@@ -2,7 +2,7 @@ import fs from 'fs'
 import translate from '@vitalets/google-translate-api'
 import moment from 'moment-timezone'
 import ct from 'countries-and-timezones'
-import { parsePhoneNumber } from 'libphonenumber-js'
+import { parsePhoneNumberFromString } from 'libphonenumber-js'
 import fetch from 'node-fetch'
 import { xpRange } from '../lib/levelling.js'
 const {levelling} = '../lib/levelling.js'
@@ -12,7 +12,6 @@ import { join } from 'path'
 import chalk from 'chalk'
 
 let handler = async (m, {conn, usedPrefix, usedPrefix: _p, __dirname, text, command}) => {
-if (m.fromMe) return
 let chat = global.db.data.chats[m.chat]
 let user = global.db.data.users[m.sender]
 let bot = global.db.data.settings[conn.user.jid] || {}
@@ -303,7 +302,7 @@ text = text.replace(new RegExp(`%(${Object.keys(replace).sort((a, b) => b.length
 let who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.fromMe ? conn.user.jid : m.sender
 let mentionedJid = [who]
 let username = conn.getName(who)
-let taguser = '@' + m.sender.split('@s.whatsapp.net')[0]
+let taguser = name || 'Usuario'
 let pp = gataVidMenu
 let pareja = global.db.data.users[m.sender].pasangan
 const numberToEmoji = {0: '0️⃣', 1: '1️⃣', 2: '2️⃣', 3: '3️⃣', 4: '4️⃣', 5: '5️⃣', 6: '6️⃣', 7: '7️⃣', 8: '8️⃣', 9: '9️⃣'}
@@ -312,31 +311,15 @@ let emoji = Array.from(lvl.toString())
 .map((digit) => numberToEmoji[digit] || '❓')
 .join('')
 
-let fechaMoment,
-formatDate,
-nombreLugar,
-ciudad = null
-const phoneNumber = '+' + m.sender
-const parsedPhoneNumber = parsePhoneNumber(phoneNumber)
-const countryCode = parsedPhoneNumber.country
-const countryData = ct.getCountry(countryCode)
-const timezones = countryData.timezones
-const zonaHoraria = timezones.length > 0 ? timezones[0] : 'UTC'
+const phone = m.sender.endsWith('@s.whatsapp.net') ? m.sender.split('@')[0] : null
+const parsedPhoneNumber = phone ? parsePhoneNumberFromString(`+${phone}`) : null
+const countryData = parsedPhoneNumber?.country ? ct.getCountry(parsedPhoneNumber.country) : null
+const zonaHoraria = countryData?.timezones?.[0] || 'UTC'
 moment.locale(mid.idioma_code)
-let lugarMoment = moment().tz(zonaHoraria)
-if (lugarMoment) {
-fechaMoment = lugarMoment.format('llll [(]a[)]')
-formatDate = fechaMoment.charAt(0).toUpperCase() + fechaMoment.slice(1)
-nombreLugar = countryData.name
-const partes = zonaHoraria.split('/')
-ciudad = partes[partes.length - 1].replace(/_/g, ' ')
-} else {
-lugarMoment = moment().tz('America/Lima')
-fechaMoment = lugarMoment.format('llll [(]a[)]')
-formatDate = fechaMoment.charAt(0).toUpperCase() + fechaMoment.slice(1)
-nombreLugar = 'America'
-ciudad = 'Lima'
-}
+const fechaMoment = moment().tz(zonaHoraria).format('llll [(]a[)]')
+const formatDate = fechaMoment.charAt(0).toUpperCase() + fechaMoment.slice(1)
+const nombreLugar = countryData?.name || 'UTC'
+const ciudad = zonaHoraria.split('/').pop().replace(/_/g, ' ')
 let margen = '*··················································*'
 let menu =
 `${lenguajeGB['smsConfi2']()} *${user.genero === 0 ? '👤' : user.genero == 'Ocultado 🕶️' ? '🕶️' : user.genero == 'Mujer 🚺' ? '🚺' : user.genero == 'Hombre 🚹' ? '🚹' : '👤'} ${user.registered === true ? user.name : taguser}* ${(conn.user.jid == global.conn.user.jid ? '' : `\n*SOY SUB BOT DE: https://wa.me/${global.conn.user.jid.split`@`[0]}*`) || ''}
@@ -797,7 +780,8 @@ ${margen}
 ✓ _${usedPrefix}añadirxp *@tag cantidad*_
 ✓ _${usedPrefix}añadirgatacoins *@tag cantidad*_
 `.trim()
-await conn.sendFile(m.chat, gataVidMenu, 'gata.mp4', menu, fkontak, false, {
+try {
+await conn.sendFile(m.chat, gataImg, 'menu.jpg', menu, m, false, {
 contextInfo: {
 externalAdReply: {
 mediaUrl: null,
@@ -811,6 +795,10 @@ sourceUrl: redesMenu
 }
 }
 })
+} catch (error) {
+console.warn('No se pudo enviar la imagen del menu completo:', error.message)
+await conn.sendMessage(m.chat, {text: menu}, {quoted: m})
+}
 //await conn.sendFile(m.chat, gataVidMenu, 'gata.mp4', menu, fkontak)
 } catch (e) {
 await m.reply(

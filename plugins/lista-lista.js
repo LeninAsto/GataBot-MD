@@ -36,5 +36,5 @@ sections
 }
 await conn.sendMessage(m.chat, listMessage, {quoted: fkontak})
 }
-handler.command = /^listas|lists?$/i
+handler.command = /^(?:listas|lists?)$/i
 export default handler

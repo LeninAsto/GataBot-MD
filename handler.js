@@ -46,6 +46,7 @@ if (!m) {
 return
 }
 if (global.db.data == null) await global.loadDatabase()
+await global.pluginsReady
 const originalKey = m.key || {}
 try {
 m = smsg(this, m) || m
@@ -1243,6 +1244,7 @@ if (typeof plugin.all === 'function') {
 try {
 await plugin.all.call(this, m, {
 chatUpdate,
+prefix,
 __dirname: ___dirname,
 __filename
 })
@@ -1285,6 +1287,7 @@ return [re.exec(m.text), re]
 let match = matchCandidates.find((p) => p[0])
 
 if (typeof plugin.before === 'function') {
+try {
 if (
 await plugin.before.call(this, m, {
 match,
@@ -1305,6 +1308,10 @@ __filename
 })
 )
 continue
+} catch (error) {
+console.error(`Error en ${name} antes de procesar el mensaje:`, error)
+continue
+}
 }
 
 if (typeof plugin !== 'function') continue

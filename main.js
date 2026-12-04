@@ -220,7 +220,7 @@ resolve()
 })
 } else {
 seenIds.add(originalId)
-if (category === 'users' && (originalId.includes('@newsletter') || originalId.includes('lid'))) continue
+if (category === 'users' && originalId.endsWith('@newsletter')) continue
 if (category === 'chats' && originalId.includes('@newsletter')) continue
 global.db.data[category][originalId] = unsanitizeObject(doc.data)
 }
@@ -234,7 +234,7 @@ const savePromises = []
 for (const category of Object.keys(global.db.data)) {
 for (const [id, data] of Object.entries(global.db.data[category])) {
 if (Object.keys(data).length > 0) {
-if (category === 'users' && (id.includes('@newsletter') || id.includes('lid'))) continue
+if (category === 'users' && id.endsWith('@newsletter')) continue
 if (category === 'chats' && id.includes('@newsletter')) continue
 savePromises.push(
 new Promise((resolve, reject) => {
@@ -250,14 +250,13 @@ resolve()
 await Promise.all(savePromises)
 }
 
-global.db
-.loadDatabase()
-.then(() => {
+try {
+await global.db.loadDatabase()
 console.log('Base de datos lista')
-})
-.catch((err) => {
+} catch (err) {
 console.error('Error cargando base de datos:', err)
-})
+throw err
+}
 
 async function gracefulShutdown() {
 await global.db.save()
@@ -401,6 +400,9 @@ writeFileSync(localConfigPath, JSON.stringify(localConfig, null, 2) + '\n', {mod
 rl.close()
 }
 
+global.plugins = {}
+let resolvePluginsReady
+global.pluginsReady = new Promise((resolve) => { resolvePluginsReady = resolve })
 global.conn = makeWASocket(connectionOptions)
 
 conn.isInit = false
@@ -591,7 +593,6 @@ command: 'serbot'
 
 const pluginFolder = global.__dirname(join(__dirname, './plugins/index'))
 const pluginFilter = (filename) => /\.js$/.test(filename)
-global.plugins = {}
 async function filesInit() {
 for (const filename of readdirSync(pluginFolder).filter(pluginFilter)) {
 try {
@@ -605,8 +606,8 @@ delete global.plugins[filename]
 }
 }
 filesInit()
-.then((_) => Object.keys(global.plugins))
 .catch(console.error)
+.finally(resolvePluginsReady)
 
 global.reload = async (_ev, filename) => {
 if (pluginFilter(filename)) {

@@ -46,5 +46,5 @@ else throw '╰⊱❗️⊱ *𝙇𝙊 𝙐𝙎𝙊́ 𝙈𝘼𝙇 | 𝙐𝙎𝙀
 }
 handler.help = ['wm <packname>|<author>']
 handler.tags = ['sticker']
-handler.command = /^robar|wm$/i
+handler.command = /^(?:robar|wm)$/i
 export default handler

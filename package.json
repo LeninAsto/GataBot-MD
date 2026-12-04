@@ -16,7 +16,7 @@
     "qr": "node index.js qr",
     "code": "node index.js code",
     "test": "node test.js",
-    "test:compat": "node --test tests/sound-sticker.test.js",
+    "test:compat": "node --test tests/sound-sticker.test.js tests/bot-behavior.test.js tests/interactive.test.js tests/database-and-routing.test.js",
     "test2": "nodemon index.js"
   },
   "homepage": "https://github.com/GataNina-Li/GataBot-MD",

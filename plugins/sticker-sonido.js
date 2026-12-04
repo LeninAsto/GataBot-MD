@@ -24,7 +24,7 @@ const handler = async (m, { conn, usedPrefix, command }) => {
     const image = join(dir, 'sticker.webp')
     const sound = join(dir, 'audio.ogg')
     await writeFile(input, data)
-    await exec('ffmpeg', ['-y', '-i', input, '-t', '10', '-an', '-vf', 'fps=15,scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000', '-c:v', 'libwebp', '-loop', '0', '-f', 'webp', image], { timeout: 120000 })
+    await exec('ffmpeg', ['-y', '-i', input, '-t', '10', '-an', '-vf', 'fps=15,scale=512:512:force_original_aspect_ratio=decrease,format=rgba,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000', '-c:v', 'libwebp', '-loop', '0', '-f', 'webp', image], { timeout: 120000 })
     await exec('ffmpeg', ['-y', '-i', input, '-t', '10', '-map', '0:a:0', '-vn', '-ac', '1', '-ar', '48000', '-c:a', 'libopus', '-b:a', '48k', '-f', 'ogg', sound], { timeout: 120000 })
     const user = global.db.data.users[m.sender] || {}
     const sticker = await addExif(await readFile(image), user.packname || global.packname || '', user.author || global.author || '')

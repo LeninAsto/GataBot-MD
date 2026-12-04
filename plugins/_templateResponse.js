@@ -29,16 +29,9 @@ id = params.id || params.cmd || params.command || null
 return
 }
 
-if (!id) return
-
-const text =
-m.message.buttonsResponseMessage?.selectedDisplayText ||
-m.message.templateButtonReplyMessage?.selectedDisplayText ||
-m.message.listResponseMessage?.title ||
-''
+if (typeof id !== 'string' || !id) return
 
 let isIdMessage = false
-let usedPrefix = null
 
 for (const name in global.plugins) {
 const plugin = global.plugins[name]
@@ -51,12 +44,14 @@ if (typeof str !== 'string') return ''
 return str.replace(/[|\\{}()[\]^$+*?.]/g, '\\$&')
 }
 
-const _prefix = plugin.customPrefix || this.prefix || global.prefix || '.'
+const _prefix = plugin.customPrefix || this.prefix || chatUpdate.prefix || global.prefix || '.'
 const prefixes = Array.isArray(_prefix) ? _prefix : [_prefix]
 
 for (const p of prefixes) {
 const prefixRegex = p instanceof RegExp ? p : new RegExp(`^${str2Regex(p)}`)
+prefixRegex.lastIndex = 0
 if (!prefixRegex.test(id)) continue
+prefixRegex.lastIndex = 0
 
 const noPrefix = id.replace(prefixRegex, '').trim()
 const [command] = noPrefix.split(/\s+/)
@@ -64,6 +59,7 @@ const cmd = (command || '').toLowerCase()
 
 let isMatch = false
 if (plugin.command instanceof RegExp) {
+plugin.command.lastIndex = 0
 isMatch = plugin.command.test(cmd)
 } else if (Array.isArray(plugin.command)) {
 isMatch = plugin.command.some((c) => (c instanceof RegExp ? c.test(cmd) : c === cmd))
